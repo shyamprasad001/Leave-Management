@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>LMS - Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f9; padding: 20px; }
+        .navbar { display: flex; justify-content: space-between; align-items: center; background: white; padding: 15px 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .logout-btn { background-color: #dc3545; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <h2>Welcome, <span th:text="${user.firstname}">User</span>! (<span th:text="${user.role}">Role</span>)</h2>
+    <form th:action="@{/logout}" method="post">
+        <button type="submit" class="logout-btn">Log Out</button>
+    </form>
+</div>
+
+<div th:if="${user.role == 'ROLE_FACULTY'}" style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+    
+    <a th:href="@{/apply-leave}" style="display: inline-block; background-color: #007bff; color: white; padding: 10px 15px; text-decoration: none; border-radius: 4px; margin-bottom: 20px;">
+        + Apply for Leave
+    </a>
+
+    <h3>My Leave Applications</h3>
+    <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+        <tr style="background-color: #f2f2f2;">
+            <th style="padding: 10px; border: 1px solid #ddd;">Type</th>
+            <th style="padding: 10px; border: 1px solid #ddd;">Start Date</th>
+            <th style="padding: 10px; border: 1px solid #ddd;">End Date</th>
+            <th style="padding: 10px; border: 1px solid #ddd;">Reason</th>
+            <th style="padding: 10px; border: 1px solid #ddd;">Status</th>
+        </tr>
+        <tr th:each="leave : ${myLeaves}">
+            <td style="padding: 10px; border: 1px solid #ddd;" th:text="${leave.leaveType}"></td>
+            <td style="padding: 10px; border: 1px solid #ddd;" th:text="${leave.startDate}"></td>
+            <td style="padding: 10px; border: 1px solid #ddd;" th:text="${leave.endDate}"></td>
+            <td style="padding: 10px; border: 1px solid #ddd;" th:text="${leave.reason}"></td>
+            <td style="padding: 10px; border: 1px solid #ddd;">
+                <strong th:if="${leave.status == 'PENDING'}" style="color: orange;">PENDING</strong>
+                <strong th:if="${leave.status == 'APPROVED'}" style="color: green;">APPROVED</strong>
+                <strong th:if="${leave.status == 'REJECTED'}" style="color: red;">REJECTED</strong>
+            </td>
+        </tr>
+    </table>
+    <p th:if="${#lists.isEmpty(myLeaves)}">You have not applied for any leaves yet.</p>
+</div>
+
+<div th:if="${user.role == 'ROLE_HOD'}" style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+    
+    <div th:if="${param.approved}" style="color: green; margin-bottom: 10px;">Leave Approved Successfully!</div>
+    <div th:if="${param.rejected}" style="color: red; margin-bottom: 10px;">Leave Rejected.</div>
+
+    <h3>Pending Leave Applications</h3>
+    <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+        <tr style="background-color: #f2f2f2;">
+            <th style="padding: 10px; border: 1px solid #ddd;">Faculty Name</th>
+            <th style="padding: 10px; border: 1px solid #ddd;">Type</th>
+            <th style="padding: 10px; border: 1px solid #ddd;">Dates</th>
+            <th style="padding: 10px; border: 1px solid #ddd;">Reason</th>
+            <th style="padding: 10px; border: 1px solid #ddd;">Action</th>
+        </tr>
+        <tr th:each="leave : ${pendingLeaves}">
+            <td style="padding: 10px; border: 1px solid #ddd;" th:text="${leave.user.firstname} + ' ' + ${leave.user.lastname}"></td>
+            <td style="padding: 10px; border: 1px solid #ddd;" th:text="${leave.leaveType}"></td>
+            <td style="padding: 10px; border: 1px solid #ddd;" th:text="${leave.startDate} + ' to ' + ${leave.endDate}"></td>
+            <td style="padding: 10px; border: 1px solid #ddd;" th:text="${leave.reason}"></td>
+            <td style="padding: 10px; border: 1px solid #ddd; display: flex; gap: 10px;">
+                
+                <form th:action="@{/approve-leave}" method="post">
+                    <input type="hidden" name="leaveId" th:value="${leave.id}" />
+                    <button type="submit" style="background-color: green; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px;">Approve</button>
+                </form>
+
+                <form th:action="@{/reject-leave}" method="post">
+                    <input type="hidden" name="leaveId" th:value="${leave.id}" />
+                    <button type="submit" style="background-color: red; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px;">Reject</button>
+                </form>
+
+            </td>
+        </tr>
+    </table>
+    <p th:if="${#lists.isEmpty(pendingLeaves)}">There are no pending leave requests at this time.</p>
+</div>
+
+</body>
+</html>

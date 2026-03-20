@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>LMS - Apply Leave</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f9; padding: 20px; }
+        .form-container { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); max-width: 500px; margin: 0 auto; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input[type="date"], select, textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; margin-top: 10px; }
+        button:hover { background-color: #218838; }
+        .back-link { display: inline-block; margin-bottom: 20px; color: #007bff; text-decoration: none; }
+    </style>
+</head>
+<body>
+
+<a th:href="@{/dashboard}" class="back-link">← Back to Dashboard</a>
+
+<div class="form-container">
+    <h2>Apply for Leave</h2>
+    
+    <form th:action="@{/apply-leave}" th:object="${leaveRequest}" method="post">
+        
+        <div class="form-group">
+            <label for="leaveType">Leave Type:</label>
+            <select id="leaveType" th:field="*{leaveType}" required>
+                <option value="SICK_LEAVE">Sick Leave</option>
+                <option value="CASUAL_LEAVE">Casual Leave</option>
+                <option value="VACATION">Vacation</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="startDate">Start Date:</label>
+            <input type="date" id="startDate" th:field="*{startDate}" required />
+        </div>
+
+        <div class="form-group">
+            <label for="endDate">End Date:</label>
+            <input type="date" id="endDate" th:field="*{endDate}" required />
+        </div>
+
+        <div class="form-group">
+            <label for="reason">Reason:</label>
+            <textarea id="reason" th:field="*{reason}" rows="4" required></textarea>
+        </div>
+
+        <button type="submit">Submit Request</button>
+    </form>
+</div>
+
+</body>
+</html>
